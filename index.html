@@ -210,8 +210,31 @@ tengah(0);
 flip.on("flip", e => tengah(e.data));
 flip.on("changeState", e => { if (e.data === "flipping" && wide) $("book").style.transform = "translateX(0px)"; if (e.data === "read") tengah(flip.getCurrentPageIndex()); });
 
+// suara kertas, dibuat langsung oleh browser (tanpa file audio)
+let ac;
+function suara(durasi = .6, keras = .5) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    ac.resume();
+    const n = Math.floor(ac.sampleRate * durasi), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+    let low = 0;
+    for (let i = 0; i < n; i++) {
+      low += .35 * (Math.random()*2 - 1 - low); // noise dihaluskan, tanpa kresek
+      d[i] = low * 1.6 * Math.pow(Math.sin(Math.PI * i / n), 2);
+    }
+    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), v = ac.createGain();
+    src.buffer = buf; f.type = "bandpass"; f.Q.value = .4;
+    f.frequency.setValueAtTime(1200, ac.currentTime);
+    f.frequency.linearRampToValueAtTime(2600, ac.currentTime + durasi);
+    v.gain.value = keras;
+    src.connect(f); f.connect(v); v.connect(ac.destination); src.start();
+  } catch (e) {}
+}
+flip.on("changeState", e => { if (e.data === "flipping") suara(.7, .5); });
+
 $("fold").onclick = () => {
   if (document.body.classList.contains("opening")) return;
+  suara(.7, .5);
   document.body.classList.add("opening");
   setTimeout(() => document.body.classList.add("open"), 1550);
 };
