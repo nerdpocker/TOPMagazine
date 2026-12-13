@@ -130,6 +130,10 @@ body{background:radial-gradient(circle at 50% 38%,#3d302a,var(--bg) 78%)}
 .c2name{font:italic 500 27px/1.2 "Playfair Display",serif;margin-top:10px;white-space:nowrap}
 .c2sub{font:600 15px "Cormorant Garamond",serif}
 .c2by{margin-top:6px;font:500 8.5px Jost,sans-serif;letter-spacing:.25em;text-transform:uppercase;color:#8a6a3c}
+/* dibuat ringan supaya balik halaman mulus */
+.in::after{display:none}.ph img{filter:none}
+.stf__item{will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.page{contain:strict}
 </style>
 </head>
 <body>
@@ -189,7 +193,7 @@ pages.forEach((p,i) => {
 
 function pasang(i, src){
   document.querySelectorAll(`.ph[data-i="${i}"]`).forEach(el => {
-    el.innerHTML = ""; const im = new Image(); im.alt = "Photo of "+NAMA; im.src = src; el.appendChild(im);
+    el.innerHTML = ""; const im = new Image(); im.alt = "Photo of "+NAMA; im.decoding = "async"; im.src = src; el.appendChild(im); im.decode && im.decode().catch(() => {});
   });
 }
 
@@ -197,7 +201,7 @@ function pasang(i, src){
 document.querySelectorAll(".in").forEach(e => e.style.height = (H/s)+"px");
 FOTO.forEach((f,i) => f && pasang(i,f));
 
-const flip = new St.PageFlip($("book"), {width:W, height:H, size:"fixed", showCover:true, showPageCorners:true, usePortrait:true, flippingTime:1000, maxShadowOpacity:.45, mobileScrollSupport:false});
+const flip = new St.PageFlip($("book"), {width:W, height:H, size:"fixed", showCover:true, showPageCorners:true, usePortrait:true, flippingTime:1000, maxShadowOpacity:.28, mobileScrollSupport:false});
 const wide = innerWidth >= W*2 + 28;
 if (wide) { $("book").style.width = W*2+"px"; $("book").style.left = -W/2+"px"; }
 flip.loadFromHTML(document.querySelectorAll("#book > .page"));
@@ -211,18 +215,18 @@ flip.on("flip", e => tengah(e.data));
 flip.on("changeState", e => { if (e.data === "flipping" && wide) $("book").style.transform = "translateX(0px)"; if (e.data === "read") tengah(flip.getCurrentPageIndex()); });
 
 // suara kertas, dibuat langsung oleh browser (tanpa file audio)
-let ac;
+let ac, rekaman;
 function suara(durasi = .6, keras = .5) {
   try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     ac.resume();
-    const n = Math.floor(ac.sampleRate * durasi), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+    const n = Math.floor(ac.sampleRate * durasi), buf = rekaman || (rekaman = ac.createBuffer(1, n, ac.sampleRate)), d = buf.getChannelData(0);
     let low = 0;
-    for (let i = 0; i < n; i++) {
-      low += .35 * (Math.random()*2 - 1 - low); // noise dihaluskan, tanpa kresek
+    for (let i = 0; i < n && !buf.siap; i++) {buf.siap || (low += .35 * (Math.random()*2 - 1 - low)); // noise dihaluskan, tanpa kresek
       d[i] = low * 1.6 * Math.pow(Math.sin(Math.PI * i / n), 2);
     }
     const src = ac.createBufferSource(), f = ac.createBiquadFilter(), v = ac.createGain();
+    buf.siap = true;
     src.buffer = buf; f.type = "bandpass"; f.Q.value = .4;
     f.frequency.setValueAtTime(1200, ac.currentTime);
     f.frequency.linearRampToValueAtTime(2600, ac.currentTime + durasi);
