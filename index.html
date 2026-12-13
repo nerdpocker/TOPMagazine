@@ -116,6 +116,20 @@ body{background:radial-gradient(circle at 50% 38%,#3d302a,var(--bg) 78%)}
 .pol::before{background:#d9c4a3d9}
 #stack .belakang{background:#3a1a1e}#stack:not(.spread) .kiri{background:linear-gradient(90deg,#24100f,#5a2a31 50%,#2e1417);color:var(--gold)}
 #bar button{background:transparent;color:var(--gold);border:1px solid var(--gold)}#bar #rot[aria-pressed="true"]{color:#171210}
+.bot .back{display:block;background:radial-gradient(circle at 50% 30%,#5a2a31,#24100f);color:#f3e9da;font-style:normal}
+.lipat{position:absolute;inset:12px;border:1px solid var(--gold);outline:1px solid #e4c89155;outline-offset:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--w)*.018);padding:6px}
+.lipat small{font:500 calc(var(--w)*.026) Jost,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
+.lipat strong{font:800 calc(var(--w)*.2)/1 "Playfair Display",serif}
+.lipat em{font:italic 500 calc(var(--w)*.052) "Playfair Display",serif}
+.lipat span{margin-top:calc(var(--w)*.02);font:500 calc(var(--w)*.028) Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#24100f;background:var(--gold);border-radius:99px;padding:.7em 1.6em}
+#hint{display:none}
+.c2{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:14px 26px;background:#f6f1e9;color:#2a221f;text-align:center}
+.in .c2 h1{font:800 80px/1 "Playfair Display",serif!important;letter-spacing:.06em;margin:0 -.06em 0 0;color:#4a2228}
+.c2top{display:flex;justify-content:space-between;align-self:stretch;border-top:1px solid #2a221f;border-bottom:1px solid #2a221f;padding:4px 0;margin:4px 0 12px;font:500 9px Jost,sans-serif;letter-spacing:.22em;text-transform:uppercase}
+.c2 .c2ph{flex:1;align-self:stretch;min-height:0;border-radius:160px 160px 0 0}
+.c2name{font:italic 500 27px/1.2 "Playfair Display",serif;margin-top:10px;white-space:nowrap}
+.c2sub{font:600 15px "Cormorant Garamond",serif}
+.c2by{margin-top:6px;font:500 8.5px Jost,sans-serif;letter-spacing:.25em;text-transform:uppercase;color:#8a6a3c}
 </style>
 </head>
 <body>
@@ -148,9 +162,9 @@ const FOTO = [1,2,3,4,5,6,7].map(n => `photo${n}.jpg`);
 
 const ph = (i, cls="", st="") => `<div class="ph ${cls}" style="${st}" data-i="${i}">photo ${i+1}</div>`;
 const pages = [
- `<div class="cover">${ph(0,"full")}<div class="shade"></div><h1>YOU</h1><div class="tag"><span>The ${NAMA} issue</span><span>Price: priceless</span></div><div class="side"><p>That smile, and what it does to me</p><p>The interview: why it’s you</p><p>What the stars say about us</p></div><div class="code"></div><div class="lines"><div class="q">${NAMA},<br>my favorite person</div><p>A whole issue, and it’s all about you.</p><p class="by">Published by @Ganggers</p></div></div>`,
+ `<div class="c2"><h1>YOU</h1><div class="c2top"><span>The ${NAMA} issue</span><span>Priceless</span></div>${ph(0,"c2ph")}<div class="c2name">${NAMA}</div><div class="c2sub">my favorite person</div><div class="c2by">Published by @Ganggers</div></div>`,
  `<h2>A note from the editor</h2>${ph(1,"","height:155px;margin-bottom:12px")}<p><i>Dear ${NAMA},</i></p><p class="drop">I tried writing about something else. I really did. But every sentence found its way back to you: your laugh, the way you lose track of time telling a story, how you make an ordinary day worth remembering. So I gave up. Here’s a whole magazine.</p><p style="margin-top:8px"><i>Love, ${PENGIRIM}</i></p>`,
- `${ph(2,"full")}<div class="shade"></div><div class="frame"></div><div class="lines" style="color:#fff;left:34px;bottom:34px;right:60px"><div class="q">I still catch myself staring.</div></div>`,
+ `${ph(2,"full")}<div class="shade"></div><div class="frame"></div><div class="lines" style="color:#fff;left:34px;bottom:34px;right:60px"><div class="q">Unposed, unbothered, unfairly pretty.</div></div>`,
  `<h2>Things I adore about ${NAMA}</h2><ul><li><b>Your smile</b>One little one and my bad day is over.</li><li><b>Your heart</b>You care, even when no one’s watching.</li><li><b>Your grit</b>You might complain, but you never quit.</li><li><b>Your rambling</b>It’s my favorite part of the day.</li><li><b>Just you</b>You don’t have to do a thing. You’re enough.</li></ul>`,
  `<h2>My favorite shots</h2><div class="pol" style="left:22px;top:90px;transform:rotate(-6deg)">${ph(3)}<span>too cute</span></div><div class="pol" style="right:20px;top:150px;transform:rotate(5deg)">${ph(4)}<span>unfair, honestly</span></div><p style="position:absolute;bottom:26px;left:26px;right:26px">We had a very strict selection process. Every photo of you made it.</p>`,
  `<div style="position:absolute;inset:0;padding:30px" class="red"><h2>The exclusive interview</h2><p><b>When did you fall this hard?</b><br>No idea. One day I looked up and I was already gone.</p><p style="margin-top:12px"><b>Any complaints?</b><br>I don’t get enough time with them.</p><p style="margin-top:12px"><b>Would you do it all again?</b><br>In a heartbeat. I’d just find them sooner.</p>${ph(5,"","height:150px;margin-top:14px")}</div>`,
@@ -163,6 +177,7 @@ const W = Math.floor(Math.min(innerWidth - 28, (innerHeight - 110) * .72, 420));
 const H = Math.floor(W / .72), s = W / 360;
 const root = document.documentElement.style;
 root.setProperty("--w", W+"px"); root.setProperty("--h", H+"px"); root.setProperty("--s", s);
+document.querySelector(".back").innerHTML = `<div class="lipat"><small>A special issue for</small><em>${NAMA}</em><strong>YOU</strong><span>Tap to open</span><small>Published by @Ganggers</small></div>`;
 const html = p => `<div class="in">${p}</div>`;
 
 $("topF").innerHTML = $("botF").innerHTML = `<div class="page">${html(pages[0])}</div>`;
