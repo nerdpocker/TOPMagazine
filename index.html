@@ -109,10 +109,10 @@ body:not(.opening) #fold{animation:goyang 3.6s ease-in-out infinite}
 <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
 <script>
 // ====== EDIT DI SINI ======
-const NAMA = "Love";
+const NAMA = "Bf/Gf name";
 const PENGIRIM = "the luckiest person alive";
 // Kalau di-hosting sendiri: isi nama file, mis. ["1.jpg","2.jpg", ...] (7 foto)
-const FOTO = ["","","","","","",""];
+const FOTO = [1,2,3,4,5,6,7].map(n => `photo${n}.jpg`);
 // ==========================
 
 const ph = (i, cls="", st="") => `<div class="ph ${cls}" style="${st}" data-i="${i}">photo ${i+1}</div>`;
